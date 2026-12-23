@@ -94,9 +94,11 @@ function ExtensionCard({ ext }: { ext: Extension }) {
           <MapPin size={15} className="mt-1 shrink-0" style={{ color: "var(--glt-green)" }} />
           {ext.address}
         </p>
-        <p className="pl-[26px] text-[13px]">
-          Set Man Representative: <span className="font-semibold text-[var(--glt-ink)]">{ext.smr}</span>
-        </p>
+        {ext.smr && (
+          <p className="pl-[26px] text-[13px]">
+            Set Man Representative: <span className="font-semibold text-[var(--glt-ink)]">{ext.smr}</span>
+          </p>
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[var(--glt-line)] pt-5 text-[13px] font-semibold">

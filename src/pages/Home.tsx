@@ -10,7 +10,7 @@ import videoPfo from "../assets/PFO.mp4";
 import posterCrowd from "../assets/CROWD_poster.jpg";
 import posterAso from "../assets/ASO_poster.jpg";
 import posterPfo from "../assets/PFO_poster.jpg";
-import asoPortrait from "../assets/aso-portrait.jpg";
+import asoCongregation from "../assets/aso-congregation.jpg";
 
 const SLIDES = [
   { src: videoCrowd, poster: posterCrowd, line: "A people of God's love." },
@@ -264,12 +264,12 @@ function Vision() {
         </Reveal>
         <Reveal delay={120}>
           <img
-            src={asoPortrait}
-            alt="Apostle Segun Obadje smiling"
-            className="aspect-[5/4] w-full border-8 border-white/5 object-cover"
+            src={asoCongregation}
+            alt="Apostle Segun Obadje teaching the congregation"
+            className="aspect-[3/2] w-full border-8 border-white/5 object-cover"
             loading="lazy"
-            width={1300}
-            height={1040}
+            width={1500}
+            height={1000}
           />
         </Reveal>
       </div>
