@@ -14,6 +14,9 @@ import { Eyebrow, Reveal, SlantHeader } from "../shared";
 import Seo from "../Seo";
 import { CONTACT_LOCATIONS, LINKS, SOCIAL_ICONS, mapsLink } from "../data";
 import posterCrowd from "../assets/CROWD_poster.jpg";
+import asoTeaching from "../assets/aso-teaching.jpg";
+import asoReading from "../assets/aso-reading.jpg";
+import asoWriting from "../assets/aso-writing.jpg";
 
 /* ------------------------------ EVENTS ------------------------------ */
 
@@ -234,15 +237,60 @@ export function Sermons() {
           </Reveal>
         </div>
 
+        {/* The Word being taught */}
+        <div className="mt-20 grid items-center gap-12 lg:grid-cols-[1fr_1.2fr]">
+          <Reveal>
+            <Eyebrow>Hear the Word</Eyebrow>
+            <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)] [overflow-wrap:break-word]">
+              Taught with simplicity
+              <br />
+              and clarity
+            </h2>
+            <p className="mt-5 text-[15.5px] leading-[1.85] text-[var(--glt-ink-soft)]">
+              Apostle Segun Obadje teaches the New Creation Realities in Christ
+              Jesus, stressing emphatically the integrity of God's Word by the
+              power of the Holy Spirit.
+            </p>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="grid grid-cols-2 items-start gap-4 md:gap-6">
+              <img
+                src={asoTeaching}
+                alt="Apostle Segun Obadje teaching with an open Bible and a microphone"
+                className="aspect-[4/5] w-full object-cover"
+                loading="lazy"
+                width={1080}
+                height={1350}
+              />
+              <img
+                src={asoReading}
+                alt="Apostle Segun Obadje ministering from the Bible"
+                className="mt-8 aspect-[4/5] w-full object-cover md:mt-14"
+                loading="lazy"
+                width={1080}
+                height={1350}
+              />
+            </div>
+          </Reveal>
+        </div>
+
         <Reveal>
           <div
-            className="slant-bottom mt-16 grid gap-8 p-8 text-white md:grid-cols-[1fr_auto] md:items-center md:p-12"
+            className="slant-bottom mt-20 grid text-white md:grid-cols-[0.8fr_1.2fr]"
             style={{
               background:
                 "linear-gradient(112deg, var(--glt-green-deep) 0%, var(--glt-green) 70%)",
             }}
           >
-            <div>
+            <img
+              src={asoWriting}
+              alt="Apostle Segun Obadje writing in a notebook at his desk"
+              className="aspect-[4/3] h-full w-full object-cover md:aspect-auto md:max-h-[460px]"
+              loading="lazy"
+              width={1080}
+              height={1080}
+            />
+            <div className="self-center p-8 pb-16 md:p-12 md:pb-20">
               <p className="eyebrow mb-3 text-[var(--glt-mint)]">
                 <BookOpen size={14} className="mr-2 inline" aria-hidden />
                 Daily devotional
@@ -254,15 +302,15 @@ export function Sermons() {
                 Start your day in the Word. Read today's Leverage devotional on
                 Telegram.
               </p>
+              <a
+                href={LINKS.leverage}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-give mt-7"
+              >
+                Read today's Leverage
+              </a>
             </div>
-            <a
-              href={LINKS.leverage}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-give shrink-0 self-start md:self-center"
-            >
-              Read today's Leverage
-            </a>
           </div>
         </Reveal>
 

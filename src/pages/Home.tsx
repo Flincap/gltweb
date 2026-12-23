@@ -10,6 +10,7 @@ import videoPfo from "../assets/PFO.mp4";
 import posterCrowd from "../assets/CROWD_poster.jpg";
 import posterAso from "../assets/ASO_poster.jpg";
 import posterPfo from "../assets/PFO_poster.jpg";
+import asoCongregation from "../assets/aso-congregation.jpg";
 
 const SLIDES = [
   { src: videoCrowd, poster: posterCrowd, line: "A people of God's love." },
@@ -243,7 +244,7 @@ function Happening() {
 function Vision() {
   return (
     <section className="slant-both text-white" style={{ background: "var(--glt-ink)" }}>
-      <div className="mx-auto max-w-5xl px-5 py-28 md:py-36">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-28 md:py-36 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <Reveal>
           <Eyebrow light>Our vision</Eyebrow>
           <h2 className="font-display text-[clamp(1.9rem,4vw,3.2rem)]">
@@ -260,6 +261,16 @@ function Vision() {
           <Link to="/who-we-are" className="btn btn-outline-light mt-10">
             Who we are <ArrowRight size={16} aria-hidden />
           </Link>
+        </Reveal>
+        <Reveal delay={120}>
+          <img
+            src={asoCongregation}
+            alt="Apostle Segun Obadje teaching the congregation"
+            className="aspect-[3/2] w-full border-8 border-white/5 object-cover"
+            loading="lazy"
+            width={1500}
+            height={1000}
+          />
         </Reveal>
       </div>
     </section>
