@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Eyebrow, Reveal, SlantHeader } from "../shared";
 import Seo from "../Seo";
 import { ONIONS } from "../data";
-import setman from "../assets/setman.jpg";
+import setman from "../assets/setman-couple.jpg";
 // TODO: replace src/assets/onions.jpg with the approved photo of Daddy with the onions
 // (Google Drive: https://drive.google.com/file/d/1rpOukbi3aLPBC05oWrX5VlIFl2DvdNKI/view)
 import onionsPhoto from "../assets/onions.jpg";
@@ -170,8 +170,8 @@ function Setman() {
             alt="Apostle Segun Obadje and Pastor Funke Obadje"
             className="w-full max-w-md justify-self-center border-8 border-white/5 object-cover lg:max-w-none"
             loading="lazy"
-            width={1100}
-            height={1320}
+            width={1200}
+            height={1500}
           />
         </Reveal>
         <Reveal delay={120}>

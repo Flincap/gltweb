@@ -9,6 +9,7 @@ import {
 import { Eyebrow, Reveal, SlantHeader } from "../shared";
 import Seo from "../Seo";
 import { FAQS, LINKS, mapsLink } from "../data";
+import asoWelcome from "../assets/aso-welcome.jpg";
 
 export default function ImNew() {
   return (
@@ -43,6 +44,14 @@ export default function ImNew() {
               <li>Safe, engaging services for children and teenagers</li>
               <li>No pressure. Sit, listen, ask questions, or just observe</li>
             </ul>
+            <img
+              src={asoWelcome}
+              alt="Apostle Segun Obadje with a warm smile"
+              className="mt-10 aspect-[6/5] w-full border-8 border-[var(--glt-leaf)] object-cover"
+              loading="lazy"
+              width={1200}
+              height={990}
+            />
           </Reveal>
           <Reveal delay={120}>
             <div className="card-line h-full p-8 md:p-10">
