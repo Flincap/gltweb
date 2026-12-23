@@ -17,7 +17,8 @@ export type Extension = {
   flag: string;
   region: "Africa" | "Europe" | "North America";
   hq?: boolean;
-  smr: string;
+  /** Set Man Representative. Leave out until one is appointed. */
+  smr?: string;
   phone?: string;
   email?: string;
   address: string;
@@ -126,6 +127,16 @@ export const EXTENSIONS: Extension[] = [
       { label: "SMS (Last Sun)", time: "9:00am" },
     ],
     bibleStudy: "Wed 6:00pm – 8:00pm",
+  },
+  {
+    name: "Yaba",
+    city: "Yaba, Lagos",
+    country: "Nigeria",
+    flag: "🇳🇬",
+    region: "Africa",
+    address: "25, University Road, Opposite Femadec, CNG Station, Yaba, Lagos",
+    tz: "WAT",
+    services: [{ label: "Sunday Service", time: "Sun 9:00am" }],
   },
   {
     name: "Abuja",
