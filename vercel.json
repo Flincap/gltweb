@@ -51,7 +51,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://files.segunobadje.org https://i.ytimg.com; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'none'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://files.segunobadje.org https://i.ytimg.com; font-src 'self' data:; media-src 'self' blob: https://files.segunobadje.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'none'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
