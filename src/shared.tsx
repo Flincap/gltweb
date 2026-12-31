@@ -396,16 +396,6 @@ export function Footer({ onGive }: { onGive: () => void }) {
                 </Link>
               </li>
             ))}
-            <li>
-              <a
-                href={LINKS.leverage}
-                target="_blank"
-                rel="noreferrer"
-                className="text-white/85 transition hover:text-white"
-              >
-                Leverage Devotional
-              </a>
-            </li>
           </ul>
         </div>
         <div>

@@ -1,4 +1,4 @@
-import { FaYoutube, FaInstagram, FaXTwitter, FaTelegram } from "react-icons/fa6";
+import { FaYoutube, FaInstagram, FaXTwitter } from "react-icons/fa6";
 
 export const PAGES = [
   { id: "", label: "Home", path: "/" },
@@ -560,7 +560,6 @@ export const LINKS = {
   youtube: "https://youtube.com/c/GLTChurchWorldwide",
   mixlr: "https://mixlr.com/gltchurchlive",
   telegram: "https://t.me/gltlekkimessages",
-  leverage: "https://t.me/s/LeverageDevotional",
   announcements:
     "https://drive.google.com/drive/folders/1msiY4HcbPdik6AfDDo05xV1TlinZfBm-",
   email: "enquiries@glt.church",
@@ -572,29 +571,6 @@ export const LINKS = {
 
 export const mapsLink = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-
-/* YouTube playlists on the Messages page. Same three as segunobadje.org/messages.
-   videoId is only used for the cover picture. */
-export const TEACHING_SERIES = [
-  {
-    title: "Walking in the Light",
-    desc: "Dynamics of the Spirit School of Ministry (DOSSOM) 2026",
-    href: "https://www.youtube.com/playlist?list=PLBuQk8x8vbUc",
-    videoId: "dmsnctGFSXM",
-  },
-  {
-    title: "The Move of the Spirit",
-    desc: "Dynamics of the Spirit School of Ministry (DOSSOM) 2025",
-    href: "https://www.youtube.com/playlist?list=PLAbiJDbINw7wYZGWGqT83QO7FmfrhMRui",
-    videoId: "efhDkiJ4LCo",
-  },
-  {
-    title: "Online Mega Crusade",
-    desc: "Healing, miracles and the preaching of the Gospel",
-    href: "https://www.youtube.com/playlist?list=PLAbiJDbINw7y2AfcFDJwIJoDdqdJVjKl7",
-    videoId: "63vZVI2BAlw",
-  },
-];
 
 /* Where to join a live service. Used by the "Join Live Online" dialog. */
 export const WATCH_LIVE = [
@@ -659,12 +635,10 @@ export const SOCIALS = {
   youtube: "https://youtube.com/c/GLTChurchWorldwide",
   instagram: "https://www.instagram.com/gltlekki/",
   x: "https://x.com/gltchurch",
-  telegramLeverage: "https://t.me/s/LeverageDevotional",
 };
 
 export const SOCIAL_ICONS = [
   { icon: FaYoutube, href: SOCIALS.youtube, label: "GLT Church on YouTube" },
   { icon: FaInstagram, href: SOCIALS.instagram, label: "GLT Church on Instagram" },
   { icon: FaXTwitter, href: SOCIALS.x, label: "GLT Church on X" },
-  { icon: FaTelegram, href: SOCIALS.telegramLeverage, label: "Leverage Devotional on Telegram" },
 ];
