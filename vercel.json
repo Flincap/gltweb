@@ -1,5 +1,41 @@
 {
+  "redirects": [
+    {
+      "source": "/sermons",
+      "destination": "/messages",
+      "permanent": true
+    },
+    {
+      "source": "/resources",
+      "destination": "/messages",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/library/messages",
+      "destination": "https://api.segunobadje.org/messages"
+    },
+    {
+      "source": "/library/messages/:id",
+      "destination": "https://api.segunobadje.org/messages/:id"
+    },
+    {
+      "source": "/library/messages/:id/download",
+      "destination": "https://api.segunobadje.org/messages/:id/download"
+    },
+    {
+      "source": "/library/speakers",
+      "destination": "https://api.segunobadje.org/speakers"
+    },
+    {
+      "source": "/library/categories",
+      "destination": "https://api.segunobadje.org/categories"
+    },
+    {
+      "source": "/messages/:id",
+      "destination": "/messages/index.html"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
@@ -15,7 +51,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'none'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://files.segunobadje.org https://i.ytimg.com; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'none'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -71,6 +107,15 @@
           "key": "Cache-Control",
           "value": "no-store, max-age=0"
         },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/library/(.*)",
+      "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
