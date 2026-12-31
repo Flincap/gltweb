@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ExternalLink, Play, Search, Shuffle } from "lucide-react";
-import { FaYoutube, FaTelegram } from "react-icons/fa6";
+import { Play, Search, Shuffle } from "lucide-react";
 import { Eyebrow, Reveal } from "../shared";
 import Seo from "../Seo";
-import { LINKS, TEACHING_SERIES } from "../data";
+import { LINKS } from "../data";
 import { fetchMessages, fetchNames, yearOptions, type Filters, type Message } from "../lib/library";
 import { clock, unfinished, usePlayer } from "../lib/player";
 import MessageRow from "./MessageRow";
 import posterCrowd from "../assets/CROWD_poster.jpg";
 import asoTeaching from "../assets/aso-teaching.jpg";
 import asoReading from "../assets/aso-reading.jpg";
-import asoWriting from "../assets/aso-writing.jpg";
 
 /* ----------------------------- LIBRARY ----------------------------- */
 
@@ -380,79 +378,7 @@ function Library() {
   );
 }
 
-/* ------------------------------ SERIES ------------------------------ */
-
-function SeriesList() {
-  return (
-    <section className="mx-auto max-w-7xl px-5 pt-20 md:pt-24">
-      <Reveal>
-        <Eyebrow>On YouTube</Eyebrow>
-        <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)]">Watch the series</h2>
-      </Reveal>
-      <div className="mt-8 grid gap-5 md:grid-cols-3">
-        {TEACHING_SERIES.map((s, i) => (
-          <Reveal key={s.href} delay={i * 90} className="h-full">
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noreferrer"
-              className="card-line group flex h-full flex-col transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(14,21,12,0.12)]"
-            >
-              <span className="block overflow-hidden bg-[var(--glt-ink)]">
-                <img
-                  src={`https://i.ytimg.com/vi/${s.videoId}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  width={480}
-                  height={270}
-                  className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
-              </span>
-              <span className="flex flex-1 flex-col p-6">
-                <span className="font-display text-xl">{s.title}</span>
-                <span className="mt-2.5 flex-1 text-sm leading-relaxed text-[var(--glt-ink-soft)]">
-                  {s.desc}
-                </span>
-                <span
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em]"
-                  style={{ color: "var(--glt-green-deep)" }}
-                >
-                  Watch series <ExternalLink size={13} aria-hidden />
-                </span>
-              </span>
-            </a>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* ----------------------------- MESSAGES ----------------------------- */
-
-const PLATFORMS = [
-  {
-    icon: FaYoutube,
-    name: "YouTube",
-    desc: "Full services, sermons, and special programs on GLT Church Worldwide.",
-    href: LINKS.youtube,
-    cta: "Watch on YouTube",
-  },
-  {
-    icon: Play,
-    name: "Mixlr Live Audio",
-    desc: "Join every service live in audio, wherever you are in the world.",
-    href: LINKS.mixlr,
-    cta: "Listen live",
-  },
-  {
-    icon: FaTelegram,
-    name: "Telegram Messages",
-    desc: "Download messages and stay connected to the Word on the go.",
-    href: LINKS.telegram,
-    cta: "Open Telegram",
-  },
-];
 
 export default function Messages() {
   return (
@@ -463,7 +389,6 @@ export default function Messages() {
         path="/messages"
       />
       <Library />
-      <SeriesList />
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-20 md:pb-28 md:pt-24">
         <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
           <Reveal>
@@ -547,69 +472,6 @@ export default function Messages() {
               />
             </div>
           </Reveal>
-        </div>
-
-        <Reveal>
-          <div
-            className="slant-bottom mt-20 grid text-white md:grid-cols-[0.8fr_1.2fr]"
-            style={{
-              background: "linear-gradient(112deg, var(--glt-green-deep) 0%, var(--glt-green) 70%)",
-            }}
-          >
-            <img
-              src={asoWriting}
-              alt="Apostle Segun Obadje writing in a notebook at his desk"
-              className="aspect-[4/3] h-full w-full object-cover md:aspect-auto md:max-h-[460px]"
-              loading="lazy"
-              width={1080}
-              height={1080}
-            />
-            <div className="self-center p-8 pb-16 md:p-12 md:pb-20">
-              <p className="eyebrow mb-3 text-[var(--glt-mint)]">
-                <BookOpen size={14} className="mr-2 inline" aria-hidden />
-                Daily devotional
-              </p>
-              <h2 className="font-display text-[clamp(1.6rem,3vw,2.4rem)]">
-                Leverage Daily Devotional
-              </h2>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white">
-                Start your day in the Word. Read today's Leverage devotional on Telegram.
-              </p>
-              <a
-                href={LINKS.leverage}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-give mt-7"
-              >
-                Read today's Leverage
-              </a>
-            </div>
-          </div>
-        </Reveal>
-
-        <div className="mt-16 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {PLATFORMS.map((p, i) => (
-            <Reveal key={p.name} delay={i * 90} className="h-full">
-              <a
-                href={p.href}
-                target="_blank"
-                rel="noreferrer"
-                className="card-line group flex h-full flex-col p-7 transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(14,21,12,0.12)]"
-              >
-                <p.icon size={26} style={{ color: "var(--glt-green)" }} aria-hidden />
-                <h3 className="font-display mt-4 text-xl">{p.name}</h3>
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[var(--glt-ink-soft)]">
-                  {p.desc}
-                </p>
-                <span
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em]"
-                  style={{ color: "var(--glt-green-deep)" }}
-                >
-                  {p.cta} <ExternalLink size={13} aria-hidden />
-                </span>
-              </a>
-            </Reveal>
-          ))}
         </div>
       </section>
     </>
