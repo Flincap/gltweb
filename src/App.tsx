@@ -5,7 +5,9 @@ import Home from "./pages/Home";
 import WhoWeAre from "./pages/WhoWeAre";
 import Extensions from "./pages/Extensions";
 import ImNew from "./pages/ImNew";
-import { Events, Sermons, Contact } from "./pages/Other";
+import Messages from "./pages/Messages";
+import MessageDetail from "./pages/MessageDetail";
+import { Events, Contact } from "./pages/Other";
 import Admin from "./pages/Admin";
 
 function ScrollToTop() {
@@ -35,9 +37,11 @@ export default function App() {
           <Route path="/extensions" element={<Extensions />} />
           <Route path="/im-new" element={<ImNew />} />
           <Route path="/events" element={<Events />} />
-          <Route path="/sermons" element={<Sermons />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/messages/:id" element={<MessageDetail />} />
           {/* Old links keep working */}
-          <Route path="/resources" element={<Navigate to="/sermons" replace />} />
+          <Route path="/sermons" element={<Navigate to="/messages" replace />} />
+          <Route path="/resources" element={<Navigate to="/messages" replace />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<Navigate to="/" replace />} />
