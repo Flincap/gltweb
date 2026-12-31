@@ -93,6 +93,16 @@ export function downloadProps(m: Message) {
   return null;
 }
 
+/** Address to play a message from, when the library hosts the file itself. */
+export function audioUrl(m: Message) {
+  try {
+    const url = new URL(m.downloadUrl);
+    return url.protocol === "https:" && url.hostname === FILES_HOST ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /** "27 Dec 2026", or nothing when the date is not known. */
 export function formatDate(iso: string) {
   // The library files undated messages under 1 January 2000.

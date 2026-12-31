@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Download, Link2, Share2 } from "lucide-react";
+import { ArrowLeft, Check, Download, Link2, Pause, Play, Share2 } from "lucide-react";
 import { FaWhatsapp, FaXTwitter } from "react-icons/fa6";
 import { Eyebrow } from "../shared";
 import Seo, { SITE } from "../Seo";
+import { usePlayer } from "../lib/player";
 import {
+  audioUrl,
   collectionOf,
   downloadProps,
   fetchMessage,
@@ -29,6 +31,7 @@ function Detail({ id }: { id: string }) {
   const [message, setMessage] = useState<Message | null>(passed?.id === id ? passed : null);
   const [failed, setFailed] = useState(false);
   const [related, setRelated] = useState<Message[]>([]);
+  const player = usePlayer();
   const [copied, setCopied] = useState(false);
   const [imageOk, setImageOk] = useState(true);
 
@@ -69,6 +72,7 @@ function Detail({ id }: { id: string }) {
   }
 
   const download = downloadProps(message);
+  const playing = player.message?.id === message.id && player.playing;
   const collection = collectionOf(message);
   const meta = [
     message.category?.join(", "),
@@ -109,11 +113,11 @@ function Detail({ id }: { id: string }) {
         path={path}
       />
       <header className="slant-bottom text-white" style={{ background: GREEN }}>
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-24 pt-28 md:pb-32 md:pt-36 lg:grid-cols-[1fr_auto]">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-24 md:pb-24 lg:grid-cols-[1fr_auto]">
           <div className="min-w-0">
             <Link
               to="/messages"
-              className="mb-7 inline-flex items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
+              className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
             >
               <ArrowLeft size={16} aria-hidden /> All messages
             </Link>
@@ -123,10 +127,24 @@ function Detail({ id }: { id: string }) {
             </h1>
             <p className="mt-5 text-lg font-semibold">{message.speaker}</p>
             {meta && <p className="mt-1 text-[15px]">{meta}</p>}
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              {audioUrl(message) && (
+                <button
+                  type="button"
+                  onClick={() => player.toggle(message)}
+                  className="btn btn-give w-full sm:w-auto"
+                >
+                  {playing ? (
+                    <Pause size={17} fill="currentColor" aria-hidden />
+                  ) : (
+                    <Play size={17} fill="currentColor" aria-hidden />
+                  )}
+                  {playing ? "Pause" : "Listen now"}
+                </button>
+              )}
               {download && (
-                <a {...download} className="btn btn-give w-full sm:w-auto">
-                  <Download size={17} aria-hidden /> Download message
+                <a {...download} className="btn btn-outline-light w-full sm:w-auto">
+                  <Download size={17} aria-hidden /> Download
                 </a>
               )}
               <a
@@ -174,7 +192,7 @@ function Detail({ id }: { id: string }) {
       )}
 
       {related.length > 0 && (
-        <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+        <section className="mx-auto max-w-6xl px-5 py-12 md:py-16">
           <Eyebrow>Latest messages</Eyebrow>
           <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)]">Keep listening</h2>
           <ul className="mt-8 grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">

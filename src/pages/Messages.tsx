@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
-import { BookOpen, ExternalLink, Play, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BookOpen, ExternalLink, Play, Search, Shuffle } from "lucide-react";
 import { FaYoutube, FaTelegram } from "react-icons/fa6";
-import { Eyebrow, Reveal, SlantHeader } from "../shared";
+import { Eyebrow, Reveal } from "../shared";
 import Seo from "../Seo";
 import { LINKS, TEACHING_SERIES } from "../data";
-import {
-  fetchMessages,
-  fetchNames,
-  yearOptions,
-  type Filters,
-  type Message,
-} from "../lib/library";
+import { fetchMessages, fetchNames, yearOptions, type Filters, type Message } from "../lib/library";
+import { clock, unfinished, usePlayer } from "../lib/player";
 import MessageRow from "./MessageRow";
 import posterCrowd from "../assets/CROWD_poster.jpg";
 import asoTeaching from "../assets/aso-teaching.jpg";
@@ -20,6 +15,18 @@ import asoWriting from "../assets/aso-writing.jpg";
 /* ----------------------------- LIBRARY ----------------------------- */
 
 const NO_FILTERS: Filters = { search: "", speaker: "", year: "", category: "" };
+
+/** Filters live in the address, so Back returns to the same list and a filtered
+    list can be shared, e.g. /messages?category=Faith. */
+function filtersFromUrl(): Filters {
+  const q = new URLSearchParams(window.location.search);
+  return {
+    search: (q.get("search") ?? "").slice(0, 120),
+    speaker: q.get("speaker") ?? "",
+    year: q.get("year") ?? "",
+    category: q.get("category") ?? "",
+  };
+}
 
 type Loaded = {
   /** The request these messages answer, so stale answers are never shown. */
@@ -31,7 +38,11 @@ type Loaded = {
 };
 
 function Library() {
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const [filters, setFilters] = useState(filtersFromUrl);
+  const player = usePlayer();
+  const [resume] = useState(unfinished);
+  const [picking, setPicking] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failedKey, setFailedKey] = useState("");
@@ -52,6 +63,12 @@ function Library() {
     const controller = new AbortController();
     const timer = window.setTimeout(
       () => {
+        const q = new URLSearchParams();
+        for (const [name, value] of Object.entries({ search, speaker, year, category })) {
+          if (value) q.set(name, value);
+        }
+        const url = q.toString() ? `/messages?${q}` : "/messages";
+        window.history.replaceState(window.history.state, "", url);
         fetchMessages(1, { search, speaker, year, category }, controller.signal)
           .then((res) => {
             setLoaded({
@@ -78,8 +95,12 @@ function Library() {
   // Filter choices. If these fail the list still works, so stay quiet.
   useEffect(() => {
     const controller = new AbortController();
-    fetchNames("speakers", controller.signal).then(setSpeakers).catch(() => undefined);
-    fetchNames("categories", controller.signal).then(setCategories).catch(() => undefined);
+    fetchNames("speakers", controller.signal)
+      .then(setSpeakers)
+      .catch(() => undefined);
+    fetchNames("categories", controller.signal)
+      .then(setCategories)
+      .catch(() => undefined);
     return () => controller.abort();
   }, []);
 
@@ -106,22 +127,58 @@ function Library() {
     }
   };
 
+  /** Plays a surprise message from whatever is being shown. */
+  const pickOne = async () => {
+    if (!current) return;
+    setPicking(true);
+    try {
+      const page = 1 + Math.floor(Math.random() * current.totalPages);
+      const { data } = await fetchMessages(page, { search, speaker, year, category });
+      const choices = data.filter((m) => m.id !== player.message?.id);
+      const choice = choices[Math.floor(Math.random() * choices.length)];
+      if (choice) player.toggle(choice);
+    } catch {
+      /* they can tap again */
+    } finally {
+      setPicking(false);
+    }
+  };
+
   const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
 
   const chip = (active: boolean) =>
-    `shrink-0 whitespace-nowrap border px-4 py-2.5 text-[13px] font-bold transition ${
+    `shrink-0 whitespace-nowrap border px-4 py-2.5 text-sm font-bold transition ${
       active
         ? "border-[var(--glt-green)] bg-[var(--glt-green)] text-white"
         : "border-[var(--glt-line)] bg-white text-[var(--glt-ink-soft)] hover:border-[var(--glt-green)] hover:text-[var(--glt-green-deep)]"
     }`;
 
+  const select =
+    "h-11 min-w-0 cursor-pointer truncate border border-[var(--glt-line)] bg-white px-3 text-[15px] font-semibold text-[var(--glt-ink)]";
+
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-10 md:pt-14" aria-label="Message library">
-      <form role="search" aria-label="Search messages" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_15rem_10rem]">
-          <div className="relative col-span-2 lg:col-span-1">
+    <>
+      <header
+        className="text-white"
+        style={{
+          background:
+            "linear-gradient(112deg, var(--glt-green-deep) 0%, var(--glt-green) 58%, #2f9a1f 100%)",
+          clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%)",
+        }}
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-4 px-5 pb-11 pt-[92px] lg:grid-cols-[auto_minmax(0,32rem)] lg:justify-between lg:gap-12 lg:pb-14 lg:pt-[104px]">
+          <h1 className="font-display text-[clamp(1.9rem,3.6vw,3rem)]">Take the Word with you</h1>
+          <form
+            role="search"
+            aria-label="Search messages"
+            className="relative"
+            onSubmit={(e) => {
+              e.preventDefault();
+              (document.activeElement as HTMLElement | null)?.blur(); // puts the phone keyboard away
+            }}
+          >
             <Search
-              size={19}
+              size={20}
               className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
               style={{ color: "var(--glt-green)" }}
               aria-hidden
@@ -137,9 +194,40 @@ function Library() {
               maxLength={120}
               onChange={(e) => set({ search: e.target.value })}
               placeholder="Search by title"
-              className="field h-[52px] !pl-12 !text-base"
+              className="field h-[52px] !border-0 !pl-12 !text-base"
             />
+          </form>
+        </div>
+      </header>
+
+      <section className="mx-auto max-w-7xl px-5 pt-3 lg:pt-4" aria-label="Message library">
+        <div ref={top} className="scroll-mt-[72px]" />
+        {categories.length > 0 && (
+          <div
+            role="group"
+            aria-label="Category"
+            className="sticky top-[72px] z-30 -mx-5 flex gap-2 overflow-x-auto bg-[var(--glt-paper)] px-5 py-2.5 [scrollbar-width:none] lg:static lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {["", ...categories].map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={(e) => {
+                  set({ category: c });
+                  e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+                  if (top.current && top.current.getBoundingClientRect().top < 0)
+                    top.current.scrollIntoView();
+                }}
+                className={chip(category === c)}
+              >
+                {c || "Everything"}
+              </button>
+            ))}
           </div>
+        )}
+
+        <div className="mt-1.5 grid grid-cols-2 gap-2.5 md:flex md:items-center">
           <label htmlFor="m-speaker" className="sr-only">
             Minister
           </label>
@@ -147,9 +235,10 @@ function Library() {
             id="m-speaker"
             value={speaker}
             onChange={(e) => set({ speaker: e.target.value })}
-            className="field h-[52px] min-w-0 cursor-pointer truncate !py-0 !text-base font-semibold"
+            className={`${select} md:w-60`}
           >
             <option value="">All ministers</option>
+            {speaker && !speakers.includes(speaker) && <option>{speaker}</option>}
             {speakers.map((s) => (
               <option key={s}>{s}</option>
             ))}
@@ -161,127 +250,133 @@ function Library() {
             id="m-year"
             value={year}
             onChange={(e) => set({ year: e.target.value })}
-            className="field h-[52px] min-w-0 cursor-pointer !py-0 !text-base font-semibold"
+            className={`${select} md:w-36`}
           >
             <option value="">All years</option>
             {yearOptions().map((y) => (
               <option key={y}>{y}</option>
             ))}
           </select>
-        </div>
-
-        {categories.length > 0 && (
-          <div
-            role="group"
-            aria-label="Category"
-            className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-wrap lg:px-0"
+          <p
+            className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--glt-ink-soft)] md:ml-3"
+            aria-live="polite"
           >
-            {["", ...categories].map((c) => (
+            {loading && "Loading messages…"}
+            {current &&
+              `${current.total.toLocaleString("en-GB")} ${current.total === 1 ? "message" : "messages"}`}
+            {filtered && !loading && (
               <button
-                key={c}
                 type="button"
-                aria-pressed={category === c}
-                onClick={() => set({ category: c })}
-                className={chip(category === c)}
+                onClick={() => setFilters(NO_FILTERS)}
+                className="py-2 font-bold text-[var(--glt-green-deep)] underline underline-offset-4"
               >
-                {c || "Everything"}
+                Clear
               </button>
-            ))}
-          </div>
-        )}
-      </form>
-
-      <p
-        className="mt-5 flex min-h-6 items-center gap-4 text-sm font-semibold text-[var(--glt-ink-soft)]"
-        aria-live="polite"
-      >
-        {loading && "Loading messages…"}
-        {current &&
-          `${current.total.toLocaleString("en-GB")} ${current.total === 1 ? "message" : "messages"}`}
-        {filtered && !loading && (
-          <button
-            type="button"
-            onClick={() => setFilters(NO_FILTERS)}
-            className="font-bold text-[var(--glt-green-deep)] underline underline-offset-4"
-          >
-            Clear
-          </button>
-        )}
-      </p>
-
-      {loading && (
-        <ul className="mt-4 grid animate-pulse gap-4 lg:grid-cols-2" aria-hidden>
-          {Array.from({ length: 8 }, (_, i) => (
-            <li key={i} className="card-line p-5">
-              <div
-                className="h-5 bg-[var(--glt-leaf)]"
-                style={{ width: `${75 - ((i * 17) % 35)}%` }}
-              />
-              <div className="mt-3 h-3.5 w-44 bg-[var(--glt-leaf)]" />
-              <div className="mt-2 h-3.5 w-32 bg-[var(--glt-leaf)]" />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {failed && (
-        <div className="card-line mt-4 p-8" role="alert">
-          <p className="font-display text-2xl">The messages did not load</p>
-          <p className="mt-3 text-[15px] text-[var(--glt-ink-soft)]">
-            Please try again, or watch on YouTube below.
+            )}
           </p>
           <button
             type="button"
-            className="btn btn-solid mt-6"
-            onClick={() => setAttempt((n) => n + 1)}
+            onClick={() => void pickOne()}
+            disabled={!current?.total || picking}
+            className="inline-flex min-h-11 items-center justify-end gap-2 text-sm font-bold text-[var(--glt-green-deep)] underline-offset-4 hover:underline disabled:opacity-50 md:ml-auto"
           >
-            Try again
+            <Shuffle size={17} className={picking ? "animate-pulse" : ""} aria-hidden />
+            Pick one for me
           </button>
         </div>
-      )}
 
-      {current && current.items.length === 0 && (
-        <div className="card-line mt-4 p-8">
-          <p className="font-display text-2xl">No messages match that yet</p>
+        {resume && !player.message && !filtered && (
           <button
             type="button"
-            className="btn btn-solid mt-6"
-            onClick={() => setFilters(NO_FILTERS)}
+            onClick={() => player.toggle(resume.message)}
+            className="mt-2 flex w-full items-center gap-4 bg-[var(--glt-ink)] p-3.5 text-left text-white transition hover:bg-black sm:px-5"
           >
-            Show every message
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--glt-lime)] text-[var(--glt-ink)]">
+              <Play size={19} fill="currentColor" className="ml-0.5" aria-hidden />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[13px] text-[var(--glt-lime)]">
+                Continue from {clock(resume.seconds)}
+              </span>
+              <span className="block truncate font-bold">{resume.message.title}</span>
+            </span>
           </button>
-        </div>
-      )}
+        )}
 
-      {current && current.items.length > 0 && (
-        <>
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-            {current.items.map((m) => (
-              <li key={m.id}>
-                <MessageRow message={m} />
+        {loading && (
+          <ul className="mt-3 grid animate-pulse gap-3 lg:grid-cols-2" aria-hidden>
+            {Array.from({ length: 8 }, (_, i) => (
+              <li key={i} className="card-line p-5">
+                <div
+                  className="h-5 bg-[var(--glt-leaf)]"
+                  style={{ width: `${75 - ((i * 17) % 35)}%` }}
+                />
+                <div className="mt-3 h-3.5 w-44 bg-[var(--glt-leaf)]" />
+                <div className="mt-2 h-3.5 w-32 bg-[var(--glt-leaf)]" />
               </li>
             ))}
           </ul>
-          {current.page < current.totalPages && (
-            <div className="mt-8 text-center">
-              <button
-                type="button"
-                className="btn btn-solid w-full sm:w-auto"
-                disabled={more === "loading"}
-                onClick={() => void loadMore()}
-              >
-                {more === "loading" ? "Loading…" : "Load more messages"}
-              </button>
-              {more === "failed" && (
-                <p className="mt-3 text-sm font-semibold text-[#a11b1b]" role="alert">
-                  That did not load. Please try again.
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      )}
-    </section>
+        )}
+
+        {failed && (
+          <div className="card-line mt-4 p-8" role="alert">
+            <p className="font-display text-2xl">The messages did not load</p>
+            <p className="mt-3 text-[15px] text-[var(--glt-ink-soft)]">
+              Please try again, or watch on YouTube below.
+            </p>
+            <button
+              type="button"
+              className="btn btn-solid mt-6"
+              onClick={() => setAttempt((n) => n + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        {current && current.items.length === 0 && (
+          <div className="card-line mt-4 p-8">
+            <p className="font-display text-2xl">No messages match that yet</p>
+            <button
+              type="button"
+              className="btn btn-solid mt-6"
+              onClick={() => setFilters(NO_FILTERS)}
+            >
+              Show every message
+            </button>
+          </div>
+        )}
+
+        {current && current.items.length > 0 && (
+          <>
+            <ul className="mt-3 grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+              {current.items.map((m) => (
+                <li key={m.id}>
+                  <MessageRow message={m} />
+                </li>
+              ))}
+            </ul>
+            {current.page < current.totalPages && (
+              <div className="mt-8 text-center">
+                <button
+                  type="button"
+                  className="btn btn-solid w-full sm:w-auto"
+                  disabled={more === "loading"}
+                  onClick={() => void loadMore()}
+                >
+                  {more === "loading" ? "Loading…" : "Load more messages"}
+                </button>
+                {more === "failed" && (
+                  <p className="mt-3 text-sm font-semibold text-[#a11b1b]" role="alert">
+                    That did not load. Please try again.
+                  </p>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </>
   );
 }
 
@@ -367,11 +462,6 @@ export default function Messages() {
         description="Search, download and share messages from Apostle Segun Obadje, Pastor Funke Obadje and other ministers at GLT Church. New messages are added regularly."
         path="/messages"
       />
-      <SlantHeader
-        kicker="Messages"
-        title="Take the Word with you"
-        sub="Perhaps you missed a Sunday and want to get caught up? Or maybe you want to share a message with a friend? Search, download and share here."
-      />
       <Library />
       <SeriesList />
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-20 md:pb-28 md:pt-24">
@@ -417,9 +507,8 @@ export default function Messages() {
               then pass it on
             </h2>
             <p className="mt-5 text-[15.5px] leading-[1.85] text-[var(--glt-ink-soft)]">
-              Every service is available to watch, listen to, and share. The
-              same Word that is transforming lives in the auditorium is one tap
-              away, anywhere on earth.
+              Every service is available to watch, listen to, and share. The same Word that is
+              transforming lives in the auditorium is one tap away, anywhere on earth.
             </p>
           </Reveal>
         </div>
@@ -434,9 +523,8 @@ export default function Messages() {
               and clarity
             </h2>
             <p className="mt-5 text-[15.5px] leading-[1.85] text-[var(--glt-ink-soft)]">
-              Apostle Segun Obadje teaches the New Creation Realities in Christ
-              Jesus, stressing emphatically the integrity of God's Word by the
-              power of the Holy Spirit.
+              Apostle Segun Obadje teaches the New Creation Realities in Christ Jesus, stressing
+              emphatically the integrity of God's Word by the power of the Holy Spirit.
             </p>
           </Reveal>
           <Reveal delay={120}>
@@ -465,8 +553,7 @@ export default function Messages() {
           <div
             className="slant-bottom mt-20 grid text-white md:grid-cols-[0.8fr_1.2fr]"
             style={{
-              background:
-                "linear-gradient(112deg, var(--glt-green-deep) 0%, var(--glt-green) 70%)",
+              background: "linear-gradient(112deg, var(--glt-green-deep) 0%, var(--glt-green) 70%)",
             }}
           >
             <img
@@ -486,8 +573,7 @@ export default function Messages() {
                 Leverage Daily Devotional
               </h2>
               <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white">
-                Start your day in the Word. Read today's Leverage devotional on
-                Telegram.
+                Start your day in the Word. Read today's Leverage devotional on Telegram.
               </p>
               <a
                 href={LINKS.leverage}
