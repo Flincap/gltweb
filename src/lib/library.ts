@@ -131,8 +131,8 @@ export function formatDuration(minutes?: number | null) {
 export const collectionOf = (m: Message) =>
   (m.isSeries && m.seriesTitle) || (m.specialMeeting && m.specialMeetingName) || "";
 
-/** This year back to 2018. */
-export function yearOptions(from = 2018) {
+/** This year back to 2007, the oldest dated messages in the library. */
+export function yearOptions(from = 2007) {
   const now = new Date().getFullYear();
   return Array.from({ length: now - from + 1 }, (_, i) => String(now - i));
 }
