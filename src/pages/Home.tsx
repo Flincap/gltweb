@@ -84,8 +84,8 @@ function Hero() {
             I'm New <ArrowRight size={16} aria-hidden />
           </Link>
           <JoinLiveButton />
-          <Link to="/sermons" className="btn btn-outline-light">
-            Sermons
+          <Link to="/messages" className="btn btn-outline-light">
+            Messages
           </Link>
         </div>
         <div className="mt-10 flex gap-2" aria-hidden>

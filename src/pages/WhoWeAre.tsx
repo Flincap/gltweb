@@ -198,7 +198,7 @@ function Setman() {
               impactful, life-changing message.
             </p>
           </div>
-          <Link to="/sermons" className="btn btn-solid mt-9">
+          <Link to="/messages" className="btn btn-solid mt-9">
             Hear the Word <ArrowRight size={16} aria-hidden />
           </Link>
         </Reveal>
