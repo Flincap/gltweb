@@ -4,7 +4,7 @@
  *
  * Why this exists: link scrapers (WhatsApp, iMessage, Facebook, LinkedIn,
  * Slack, Twitter) fetch the HTML and never execute JavaScript. In a plain SPA
- * every URL returns the same index.html, so sharing /extensions or /sermons
+ * every URL returns the same index.html, so sharing /extensions or /messages
  * shows the homepage title and description. Vercel serves a real file in
  * preference to a rewrite, so dist/extensions/index.html wins over the
  * catch-all and the scraper gets the right tags.
@@ -56,10 +56,10 @@ const ROUTES = [
       "What's on at GLT Church: the Special Miracle Service every first Sunday at 8:00am at the international headquarters, Bible Study on Tuesdays at 6:30pm (WAT), plus conferences and outreaches.",
   },
   {
-    path: "/sermons",
-    title: "Sermons | GLT Church",
+    path: "/messages",
+    title: "Messages | GLT Church",
     description:
-      "Watch and listen to GLT Church sermons: full services on YouTube, live audio on Mixlr, message downloads on Telegram, and the Leverage daily devotional.",
+      "Search, download and share messages from Apostle Segun Obadje, Pastor Funke Obadje and other ministers at GLT Church. New messages are added regularly.",
   },
   {
     path: "/contact",

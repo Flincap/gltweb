@@ -6,7 +6,7 @@ export const PAGES = [
   { id: "extensions", label: "Our Extensions", path: "/extensions" },
   { id: "im-new", label: "I'm New", path: "/im-new" },
   { id: "events", label: "Events", path: "/events" },
-  { id: "sermons", label: "Sermons", path: "/sermons" },
+  { id: "messages", label: "Messages", path: "/messages" },
   { id: "contact", label: "Contact Us", path: "/contact" },
 ] as const;
 
@@ -572,6 +572,29 @@ export const LINKS = {
 
 export const mapsLink = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+/* YouTube playlists on the Messages page. Same three as segunobadje.org/messages.
+   videoId is only used for the cover picture. */
+export const TEACHING_SERIES = [
+  {
+    title: "Walking in the Light",
+    desc: "Dynamics of the Spirit School of Ministry (DOSSOM) 2026",
+    href: "https://www.youtube.com/playlist?list=PLBuQk8x8vbUc",
+    videoId: "dmsnctGFSXM",
+  },
+  {
+    title: "The Move of the Spirit",
+    desc: "Dynamics of the Spirit School of Ministry (DOSSOM) 2025",
+    href: "https://www.youtube.com/playlist?list=PLAbiJDbINw7wYZGWGqT83QO7FmfrhMRui",
+    videoId: "efhDkiJ4LCo",
+  },
+  {
+    title: "Online Mega Crusade",
+    desc: "Healing, miracles and the preaching of the Gospel",
+    href: "https://www.youtube.com/playlist?list=PLAbiJDbINw7y2AfcFDJwIJoDdqdJVjKl7",
+    videoId: "63vZVI2BAlw",
+  },
+];
 
 /* Where to join a live service. Used by the "Join Live Online" dialog. */
 export const WATCH_LIVE = [
