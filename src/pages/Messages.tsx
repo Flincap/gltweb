@@ -28,11 +28,23 @@ const HOSTS = [
 ];
 const isHost = (name: string) => HOSTS.some((h) => h.name === name);
 
-/** Library categories that sort the other ministers' messages. */
-const SESSIONS = ["Word Sessions", "Seminar Sessions"];
+/** The other ministers are chosen from two lists, sorted by the church office.
+    Anyone who is not named here as a seminar minister is under Word Sessions. */
+const SEMINAR_MINISTERS = [
+  "Anthony Amahwe",
+  "Idorenyen Enang",
+  "Nneka Jethro-Iruobe",
+  "Pastor Bode Afeniforo",
+  "Pastor Igbekeleoluwa Moses",
+  "Pastor Olakunmi Bolaji",
+  "Pastor Oyelere Atoyebi",
+  "Pastor Sisanmi Smith",
+];
+/** In the library, but not ministers to choose from. */
+const NOT_LISTED = ["Speaker To Be Confirmed", "GLT Mass Choir", "Pastor Sanmi Adetukasi"];
 
 /** Library categories that are not topics. Pending Year is in the year list. */
-const NOT_TOPICS = ["Pending Year", ...SESSIONS];
+const NOT_TOPICS = ["Pending Year", "Word Sessions", "Seminar Sessions"];
 
 const NO_FILTERS: Filters = { search: "", speaker: "", year: "", category: "" };
 
@@ -165,7 +177,11 @@ function Library() {
   };
 
   const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
-  const others = speakers.filter((s) => !isHost(s));
+  const others = speakers.filter((s) => !isHost(s) && !NOT_LISTED.includes(s));
+  const sessions = [
+    { id: "m-word", label: "Word Sessions", names: others.filter((s) => !SEMINAR_MINISTERS.includes(s)) },
+    { id: "m-seminar", label: "Seminar Sessions", names: others.filter((s) => SEMINAR_MINISTERS.includes(s)) },
+  ];
 
   const chip = (active: boolean) =>
     `shrink-0 whitespace-nowrap border px-4 py-2.5 text-sm font-bold transition ${
@@ -231,12 +247,7 @@ function Library() {
                   key={name}
                   type="button"
                   aria-pressed={on}
-                  onClick={() =>
-                    set({
-                      speaker: on ? "" : name,
-                      category: SESSIONS.includes(category) ? "" : category,
-                    })
-                  }
+                  onClick={() => set({ speaker: on ? "" : name })}
                   className={`flex min-w-0 items-center gap-2.5 p-2 text-left transition sm:gap-3.5 ${
                     on
                       ? "bg-[var(--glt-green)] text-white"
@@ -256,21 +267,35 @@ function Library() {
             })}
           </div>
           <div role="group" aria-label="Other ministers" className="flex flex-wrap gap-2 lg:flex-nowrap">
-            <label htmlFor="m-speaker" className="sr-only">
-              Other ministers
-            </label>
-            <select
-              id="m-speaker"
-              value={isHost(speaker) ? "" : speaker}
-              onChange={(e) => set({ speaker: e.target.value })}
-              className={`${select} flex-1 basis-0 xl:h-auto`}
-            >
-              <option value="">Other ministers</option>
-              {speaker && !isHost(speaker) && !others.includes(speaker) && <option>{speaker}</option>}
-              {others.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
+            {sessions.map(({ id, label, names }) => {
+              const on = names.includes(speaker);
+              return (
+                <div key={id} className="flex min-w-0 flex-1 basis-[calc(50%-4px)] lg:basis-0">
+                  <label htmlFor={id} className="sr-only">
+                    {label}: choose a minister
+                  </label>
+                  <select
+                    id={id}
+                    value={on ? speaker : ""}
+                    onChange={(e) => set({ speaker: e.target.value })}
+                    className={`h-11 w-full min-w-0 cursor-pointer truncate border px-2 text-sm font-semibold sm:px-3 sm:text-[15px] xl:h-auto ${
+                      on
+                        ? "border-[var(--glt-green)] bg-[var(--glt-green)] text-white"
+                        : "border-[var(--glt-line)] bg-white text-[var(--glt-ink)]"
+                    }`}
+                  >
+                    <option value="" className="bg-white text-[var(--glt-ink)]">
+                      {label}
+                    </option>
+                    {names.map((s) => (
+                      <option key={s} className="bg-white text-[var(--glt-ink)]">
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })}
             <label htmlFor="m-year" className="sr-only">
               Year
             </label>
@@ -278,7 +303,7 @@ function Library() {
               id="m-year"
               value={year}
               onChange={(e) => set({ year: e.target.value })}
-              className={`${select} w-36 shrink-0 lg:order-last xl:h-auto`}
+              className={`${select} w-full lg:w-36 lg:shrink-0 xl:h-auto`}
             >
               <option value="">All years</option>
               {yearOptions().map((y) => (
@@ -286,22 +311,6 @@ function Library() {
               ))}
               <option value={PENDING_YEAR}>Pending Year</option>
             </select>
-            {SESSIONS.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={category === name}
-                onClick={() =>
-                  set({
-                    category: category === name ? "" : name,
-                    speaker: isHost(speaker) ? "" : speaker,
-                  })
-                }
-                className={`${chip(category === name)} min-h-11 flex-1 basis-[calc(50%-4px)] !px-2 text-[15px] lg:basis-0`}
-              >
-                {name}
-              </button>
-            ))}
           </div>
         </div>
 
