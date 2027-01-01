@@ -337,8 +337,12 @@ function Library() {
             aria-live="polite"
           >
             {loading && "Loading messages…"}
-            {current &&
-              `${current.total.toLocaleString("en-GB")} ${current.total === 1 ? "message" : "messages"}`}
+            {/* The number is read out to blind visitors only, not shown. */}
+            {current && (
+              <span className="sr-only">
+                {current.total === 1 ? "1 message" : `${current.total} messages`}
+              </span>
+            )}
             {filtered && !loading && (
               <button
                 type="button"
