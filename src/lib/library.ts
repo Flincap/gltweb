@@ -70,8 +70,9 @@ export const fetchMessage = (id: string, signal?: AbortSignal) =>
 
 /** Names for the filter menus. */
 export async function fetchNames(kind: "speakers" | "categories", signal?: AbortSignal) {
-  const list = await getJson<{ name: string }[]>(`/${kind}`, signal);
-  return list.map((item) => item.name).filter(Boolean);
+  const list = await getJson<{ name: string; messageCount?: number }[]>(`/${kind}`, signal);
+  // Names left with no messages (after a merge, for example) are not offered.
+  return list.filter((item) => item.name && item.messageCount !== 0).map((item) => item.name);
 }
 
 /**
@@ -130,6 +131,9 @@ export function formatDuration(minutes?: number | null) {
 /** The series or special meeting a message belongs to, if any. */
 export const collectionOf = (m: Message) =>
   (m.isSeries && m.seriesTitle) || (m.specialMeeting && m.specialMeetingName) || "";
+
+/** Messages whose year is not known yet are filed under this year. */
+export const PENDING_YEAR = "2000";
 
 /** This year back to 2007, the oldest dated messages in the library. */
 export function yearOptions(from = 2007) {
