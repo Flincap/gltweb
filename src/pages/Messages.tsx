@@ -3,7 +3,14 @@ import { Play, Search, Shuffle } from "lucide-react";
 import { Eyebrow, Reveal } from "../shared";
 import Seo from "../Seo";
 import { LINKS } from "../data";
-import { fetchMessages, fetchNames, yearOptions, type Filters, type Message } from "../lib/library";
+import {
+  PENDING_YEAR,
+  fetchMessages,
+  fetchNames,
+  yearOptions,
+  type Filters,
+  type Message,
+} from "../lib/library";
 import { clock, unfinished, usePlayer } from "../lib/player";
 import MessageRow from "./MessageRow";
 import posterCrowd from "../assets/CROWD_poster.jpg";
@@ -11,6 +18,9 @@ import asoTeaching from "../assets/aso-teaching.jpg";
 import asoReading from "../assets/aso-reading.jpg";
 
 /* ----------------------------- LIBRARY ----------------------------- */
+
+/** Library categories that are not topics. Pending Year is in the year list. */
+const NOT_TOPICS = ["Pending Year", "Word Sessions", "Seminar Sessions"];
 
 const NO_FILTERS: Filters = { search: "", speaker: "", year: "", category: "" };
 
@@ -97,7 +107,7 @@ function Library() {
       .then(setSpeakers)
       .catch(() => undefined);
     fetchNames("categories", controller.signal)
-      .then(setCategories)
+      .then((names) => setCategories(names.filter((n) => !NOT_TOPICS.includes(n))))
       .catch(() => undefined);
     return () => controller.abort();
   }, []);
@@ -254,6 +264,7 @@ function Library() {
             {yearOptions().map((y) => (
               <option key={y}>{y}</option>
             ))}
+            <option value={PENDING_YEAR}>Pending Year</option>
           </select>
           <p
             className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--glt-ink-soft)] md:ml-3"
