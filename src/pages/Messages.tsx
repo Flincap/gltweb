@@ -16,11 +16,23 @@ import MessageRow from "./MessageRow";
 import posterCrowd from "../assets/CROWD_poster.jpg";
 import asoTeaching from "../assets/aso-teaching.jpg";
 import asoReading from "../assets/aso-reading.jpg";
+import faceApostle from "../assets/apostle-segun-obadje.webp";
+import facePastorFunke from "../assets/pastor-funke-obadje.webp";
 
 /* ----------------------------- LIBRARY ----------------------------- */
 
+/** Our pastors have their own buttons, apart from the other ministers. */
+const HOSTS = [
+  { name: "Apostle Segun Obadje", photo: faceApostle },
+  { name: "Pastor Funke Obadje", photo: facePastorFunke },
+];
+const isHost = (name: string) => HOSTS.some((h) => h.name === name);
+
+/** Library categories that sort the other ministers' messages. */
+const SESSIONS = ["Word Sessions", "Seminar Sessions"];
+
 /** Library categories that are not topics. Pending Year is in the year list. */
-const NOT_TOPICS = ["Pending Year", "Word Sessions", "Seminar Sessions"];
+const NOT_TOPICS = ["Pending Year", ...SESSIONS];
 
 const NO_FILTERS: Filters = { search: "", speaker: "", year: "", category: "" };
 
@@ -153,6 +165,7 @@ function Library() {
   };
 
   const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
+  const others = speakers.filter((s) => !isHost(s));
 
   const chip = (active: boolean) =>
     `shrink-0 whitespace-nowrap border px-4 py-2.5 text-sm font-bold transition ${
@@ -209,6 +222,89 @@ function Library() {
       </header>
 
       <section className="mx-auto max-w-7xl px-5 pt-3 lg:pt-4" aria-label="Message library">
+        <div className="mb-1 grid gap-2 xl:grid-cols-2">
+          <div role="group" aria-label="Messages by our pastors" className="grid grid-cols-2 gap-2">
+            {HOSTS.map(({ name, photo }) => {
+              const on = speaker === name;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() =>
+                    set({
+                      speaker: on ? "" : name,
+                      category: SESSIONS.includes(category) ? "" : category,
+                    })
+                  }
+                  className={`flex min-w-0 items-center gap-2.5 p-2 text-left transition sm:gap-3.5 ${
+                    on
+                      ? "bg-[var(--glt-green)] text-white"
+                      : "bg-[var(--glt-ink)] text-white hover:bg-[var(--glt-green-deep)]"
+                  }`}
+                >
+                  <img
+                    src={photo}
+                    alt=""
+                    width={56}
+                    height={56}
+                    className="h-10 w-10 shrink-0 rounded-full bg-[var(--glt-lime)] object-cover sm:h-14 sm:w-14"
+                  />
+                  <span className="min-w-0 text-[15px] font-bold leading-tight sm:text-lg">{name}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div role="group" aria-label="Other ministers" className="flex flex-wrap gap-2 lg:flex-nowrap">
+            <label htmlFor="m-speaker" className="sr-only">
+              Other ministers
+            </label>
+            <select
+              id="m-speaker"
+              value={isHost(speaker) ? "" : speaker}
+              onChange={(e) => set({ speaker: e.target.value })}
+              className={`${select} flex-1 basis-0 xl:h-auto`}
+            >
+              <option value="">Other ministers</option>
+              {speaker && !isHost(speaker) && !others.includes(speaker) && <option>{speaker}</option>}
+              {others.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <label htmlFor="m-year" className="sr-only">
+              Year
+            </label>
+            <select
+              id="m-year"
+              value={year}
+              onChange={(e) => set({ year: e.target.value })}
+              className={`${select} w-36 shrink-0 lg:order-last xl:h-auto`}
+            >
+              <option value="">All years</option>
+              {yearOptions().map((y) => (
+                <option key={y}>{y}</option>
+              ))}
+              <option value={PENDING_YEAR}>Pending Year</option>
+            </select>
+            {SESSIONS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={category === name}
+                onClick={() =>
+                  set({
+                    category: category === name ? "" : name,
+                    speaker: isHost(speaker) ? "" : speaker,
+                  })
+                }
+                className={`${chip(category === name)} min-h-11 flex-1 basis-[calc(50%-4px)] !px-2 text-[15px] lg:basis-0`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div ref={top} className="scroll-mt-[72px]" />
         {categories.length > 0 && (
           <div
@@ -235,39 +331,9 @@ function Library() {
           </div>
         )}
 
-        <div className="mt-1.5 grid grid-cols-2 gap-2.5 md:flex md:items-center">
-          <label htmlFor="m-speaker" className="sr-only">
-            Minister
-          </label>
-          <select
-            id="m-speaker"
-            value={speaker}
-            onChange={(e) => set({ speaker: e.target.value })}
-            className={`${select} md:w-60`}
-          >
-            <option value="">All ministers</option>
-            {speaker && !speakers.includes(speaker) && <option>{speaker}</option>}
-            {speakers.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <label htmlFor="m-year" className="sr-only">
-            Year
-          </label>
-          <select
-            id="m-year"
-            value={year}
-            onChange={(e) => set({ year: e.target.value })}
-            className={`${select} md:w-36`}
-          >
-            <option value="">All years</option>
-            {yearOptions().map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-            <option value={PENDING_YEAR}>Pending Year</option>
-          </select>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
           <p
-            className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--glt-ink-soft)] md:ml-3"
+            className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--glt-ink-soft)]"
             aria-live="polite"
           >
             {loading && "Loading messages…"}
@@ -287,7 +353,7 @@ function Library() {
             type="button"
             onClick={() => void pickOne()}
             disabled={!current?.total || picking}
-            className="inline-flex min-h-11 items-center justify-end gap-2 text-sm font-bold text-[var(--glt-green-deep)] underline-offset-4 hover:underline disabled:opacity-50 md:ml-auto"
+            className="inline-flex min-h-11 items-center justify-end gap-2 text-sm font-bold text-[var(--glt-green-deep)] underline-offset-4 hover:underline disabled:opacity-50 ml-auto"
           >
             <Shuffle size={17} className={picking ? "animate-pulse" : ""} aria-hidden />
             Pick one for me
